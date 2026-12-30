@@ -1,0 +1,22 @@
+# Joins the uploaded parts of the installer, checks the result and publishes it as a release.
+name: Publish installer
+on:
+  push:
+    branches: [upload]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join and check
+        run: |
+          cat parts/* > "$(cat name.txt)"
+          sha256sum --check SHA256SUMS
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(cat version.txt)"
+          gh release create "v$version" "$(cat name.txt)" SHA256SUMS --target main --title "Underlings $version" --notes "Early version for Windows 10 and 11, 64-bit."
