@@ -3,11 +3,14 @@ name: Publish installer
 on:
   push:
     branches: [upload]
+concurrency:
+  group: publish
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - name: Join and check
